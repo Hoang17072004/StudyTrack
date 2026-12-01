@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Tiến độ tổ chức · StudyTrack{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <p class="eyebrow">DMC INDUSTRIE</p>
+  <h1>Tiến độ trong tổ chức</h1>
+  <p>Danh sách lấy từ Microsoft Entra, gồm cả người chưa đăng nhập ứng dụng hoặc chưa bắt đầu khóa học. Chỉ hiển thị thông tin cơ bản và tiến độ; không hiển thị câu trả lời hay lời giải của người khác.</p>
+  {% if directory_synced_at %}
+  <p class="muted">Đồng bộ directory gần nhất: {{ directory_synced_at.strftime("%d/%m/%Y %H:%M UTC") }} · {{ people|length }} người</p>
+  {% endif %}
+</header>
+{% if directory_error %}
+<div class="flash error" role="alert">{{ directory_error }}{% if directory_synced_at %} Đang hiển thị dữ liệu từ lần đồng bộ gần nhất.{% endif %}</div>
+{% endif %}
+{% if people %}
+<div class="people-list">
+  {% for person in people %}
+  <article class="card person-card">
+    <div class="person-heading">
+      <div><h2>{{ person.name }}</h2><p class="muted">{{ person.email }}</p></div>
+      <span class="tag">{{ person.attempts }} bài hoàn thành · {{ person.active_attempts }} đang làm</span>
+      {% if current_user.role == "admin" %}
+      <a class="button" href="{{ url_for('admin_user_profile', user_oid=person.oid) }}">Xem hồ sơ chi tiết</a>
+      {% endif %}
+    </div>
+    {% if person.courses %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Khóa học</th><th>Trạng thái</th><th>Bài hoàn thành</th><th>Đang làm</th><th>Điểm cao nhất</th><th>Làm gần nhất (UTC)</th></tr></thead>
+        <tbody>
+          {% for course in person.courses %}
+          <tr>
+            <td>{{ course.title }}</td>
+            <td>{% if course.active_attempts %}Đang làm{% elif course.attempts %}Đã làm{% else %}Chưa làm{% endif %}</td>
+            <td>{{ course.attempts }}</td>
+            <td>{{ course.active_attempts }}</td>
+            <td>{{ (course.best_score|string) + "/1000" if course.best_score is not none else "Chưa làm" }}</td>
+            <td>{{ course.last_attempt.strftime("%d/%m/%Y %H:%M") if course.last_attempt else "—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="muted">Chưa có khóa học nào trong ứng dụng.</p>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<section class="card empty-state"><p>{% if directory_error %}Chưa thể tải danh sách directory. Hãy kiểm tra quyền Graph và thử lại.{% else %}Không có người dùng nào trong directory.{% endif %}</p></section>
+{% endif %}
+{% endblock %}

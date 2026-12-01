@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Quản trị bộ đề · StudyTrack{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <p class="eyebrow">ADMIN</p>
+  <h1>Quản trị khóa học và bộ câu hỏi</h1>
+  <p>Tải lên tệp JSON để thêm khóa học mới hoặc cập nhật khóa học hiện có (dựa trên trường <code>id</code>). Dữ liệu mới áp dụng cho bài làm mới; bài đã bắt đầu giữ nguyên bộ câu hỏi của lần làm đó.</p>
+</header>
+<section class="card">
+  <h2>Tải bộ đề JSON</h2>
+  <form class="stack-form" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Tệp JSON
+      <input type="file" name="question_file" accept=".json,application/json" required>
+    </label>
+    <p class="muted">Tối đa 2 MB, từ 1 đến 1000 câu hỏi. Trường bắt buộc: <code>id</code>, <code>title</code>, <code>questions</code>; mỗi câu có <code>id</code>, <code>domain</code>, <code>question</code>, <code>choices</code>, <code>correct</code> (chỉ số lựa chọn bắt đầu từ 0) và <code>explanation</code> tùy chọn.</p>
+    <button class="button primary" type="submit">Kiểm tra và lưu bộ đề</button>
+  </form>
+</section>
+<section class="card">
+  <h2>Các khóa học</h2>
+  {% if courses %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Mã</th><th>Tên</th><th>Cập nhật</th></tr></thead>
+      <tbody>{% for course in courses %}<tr><td>{{ course.id }}</td><td>{{ course.title }}</td><td>{{ course.updated_at.strftime("%d/%m/%Y %H:%M UTC") }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">Chưa có bộ đề.</p>{% endif %}
+</section>
+{% endblock %}

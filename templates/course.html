@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ bank.title }} · StudyTrack{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('dashboard') }}">← Các khóa học</a>
+<header class="page-heading">
+  <p class="eyebrow">{{ bank.id }}</p>
+  <h1>{{ bank.title }}</h1>
+  <p>{{ bank.questions|length }} câu hỏi · Bài làm được lưu vào hồ sơ tiến độ của bạn.</p>
+</header>
+
+<section class="card-grid mode-grid">
+  <article class="card">
+    <p class="eyebrow">LUYỆN TẬP</p>
+    <h2>Làm toàn bộ câu hỏi</h2>
+    <p class="muted">Không giới hạn thời gian. Sau khi chọn đáp án, bạn có thể kiểm tra đúng sai và xem giải thích ngay cho từng câu.</p>
+    <form method="post" action="{{ url_for('start_attempt') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="course_id" value="{{ bank.id }}">
+      <input type="hidden" name="mode" value="full">
+      <button class="button primary" type="submit">Bắt đầu luyện tập</button>
+    </form>
+  </article>
+  <article class="card">
+    <p class="eyebrow">MOCK EXAM</p>
+    <h2>Tùy chỉnh đề thi thử</h2>
+    <p class="muted">Câu hỏi được chọn ngẫu nhiên. Đáp án và điểm chỉ được hiển thị sau khi nộp bài; đồng hồ được kiểm tra ở phía máy chủ.</p>
+    <form class="stack-form" method="post" action="{{ url_for('start_attempt') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="course_id" value="{{ bank.id }}">
+      <input type="hidden" name="mode" value="mock">
+      <label>Số câu
+        <select name="question_count">
+          <option value="20">20 câu</option>
+          <option value="50" selected>50 câu</option>
+          <option value="100">100 câu</option>
+          <option value="all">Toàn bộ {{ bank.questions|length }} câu</option>
+        </select>
+      </label>
+      <label>Thời gian
+        <select name="duration_minutes">
+          <option value="15">15 phút</option>
+          <option value="30">30 phút</option>
+          <option value="60" selected>60 phút</option>
+          <option value="90">90 phút</option>
+          <option value="120">120 phút</option>
+        </select>
+      </label>
+      <button class="button primary" type="submit">Bắt đầu mock exam</button>
+    </form>
+  </article>
+</section>
+{% endblock %}

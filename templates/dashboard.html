@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Khóa học · StudyTrack{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <p class="eyebrow">BẢNG ĐIỀU KHIỂN</p>
+  <h1>Xin chào, {{ user.name }}</h1>
+  <p>Chọn khóa học để luyện hoặc bắt đầu một đề thi thử có giới hạn thời gian.</p>
+  <p class="muted">Tài khoản: {{ user.email }} · Quyền: {{ "Quản trị viên" if user.role == "admin" else "Người học" }}</p>
+</header>
+
+{% if courses %}
+<section class="card-grid">
+  {% for course in courses %}
+  <article class="card course-card">
+    <div class="card-heading">
+      <div>
+        <p class="eyebrow">{{ course.id }}</p>
+        <h2>{{ course.title }}</h2>
+      </div>
+      <span class="count">{{ course.question_count }} câu</span>
+    </div>
+    <div class="stats">
+      <div><strong>{{ course.attempts }}</strong><span>Lần hoàn thành</span></div>
+      <div><strong>{{ (course.best_score|string) + "/1000" if course.best_score is not none else "—" }}</strong><span>Điểm cao nhất</span></div>
+    </div>
+    <p class="muted">Lần gần nhất: {{ course.last_attempt.strftime("%d/%m/%Y %H:%M UTC") if course.last_attempt else "Chưa làm" }}</p>
+    {% if course.active_attempt %}
+    <a class="button primary" href="{{ url_for('attempt', attempt_id=course.active_attempt.id) }}">Tiếp tục bài đang làm</a>
+    {% endif %}
+    <a class="button {{ '' if course.active_attempt else 'primary' }}" href="{{ url_for('course', course_id=course.id) }}">Mở khóa học</a>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<section class="empty-state card">
+  <h2>Chưa có khóa học nào</h2>
+  <p>Quản trị viên có thể tải bộ câu hỏi JSON lên để thêm khóa học.</p>
+</section>
+{% endif %}
+{% endblock %}

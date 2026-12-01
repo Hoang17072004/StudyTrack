@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+instance/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+data/ms-102.json
+*.sqlite
+*.sqlite3
+*.db
+*.pem
+*.key

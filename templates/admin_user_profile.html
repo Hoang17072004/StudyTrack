@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Hồ sơ {{ person.display_name }} · StudyTrack{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ back_url }}">{{ "← Quay lại khóa học" if is_self else "← Quay lại tiến độ tổ chức" }}</a>
+<header class="page-heading">
+  <p class="eyebrow">{{ "TÀI KHOẢN CỦA TÔI" if is_self else "HỒ SƠ THÀNH VIÊN" }}</p>
+  <h1>{{ person.display_name }}</h1>
+  <p>{{ person.email }}</p>
+  <p class="muted">
+    {% if person.role %}
+    Tài khoản ứng dụng: {{ "Quản trị viên" if person.role == "admin" else "Người học" }}
+    {% if person.created_at %} · Đăng ký: {{ person.created_at.strftime("%d/%m/%Y %H:%M UTC") }}{% endif %}
+    {% else %}
+    Chưa đăng nhập ứng dụng
+    {% endif %}
+  </p>
+</header>
+
+<section class="stats card">
+  <div><strong>{{ completed_course_count }}</strong><span>Khóa đã hoàn thành</span></div>
+  <div><strong>{{ active_course_count }}</strong><span>Khóa đang làm</span></div>
+  <div><strong>{{ completed_attempts }}</strong><span>Lần hoàn thành bài thi</span></div>
+</section>
+
+<section class="card">
+  <h2>Tiến độ theo khóa học</h2>
+  {% if courses %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Khóa học</th><th>Trạng thái</th><th>Đã hoàn thành</th><th>Đang làm</th><th>Tiến độ hiện tại</th><th>Điểm cao nhất</th><th>Hoạt động gần nhất (UTC)</th></tr>
+      </thead>
+      <tbody>
+        {% for course in courses %}
+        {% set progress = course_progress[course.id].progress %}
+        <tr>
+          <td>{{ course.title }}</td>
+          <td>
+            {% if course_progress[course.id].status == "in_progress" %}Đang làm
+            {% elif course_progress[course.id].status == "completed" %}Đã làm
+            {% else %}Chưa làm{% endif %}
+          </td>
+          <td>{{ course.completed_attempts }}</td>
+          <td>{{ course.active_attempts }}</td>
+          <td>{% if progress %}{{ progress.answered }}/{{ progress.total }} câu ({{ progress.percent }}%){% else %}—{% endif %}</td>
+          <td>{{ (course.best_score|string) + "/1000" if course.best_score is not none else "—" }}</td>
+          <td>{{ course.last_activity_at.strftime("%d/%m/%Y %H:%M") if course.last_activity_at else "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">Chưa có khóa học nào được thêm vào ứng dụng.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Lịch sử luyện thi gần đây</h2>
+  {% if attempts %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Khóa học</th><th>Chế độ</th><th>Trạng thái</th><th>Bắt đầu (UTC)</th><th>Kết thúc (UTC)</th><th>Tiến độ</th><th>Kết quả</th></tr>
+      </thead>
+      <tbody>
+        {% for attempt in attempts %}
+        {% set progress = active_progress.get(attempt.id) %}
+        <tr>
+          <td>{{ attempt.title }}</td>
+          <td>{{ "Đề thi thử" if attempt.mode == "mock" else "Luyện toàn bộ" }}</td>
+          <td>{{ "Đang làm" if attempt.status == "in_progress" else "Hoàn thành" }}</td>
+          <td>{{ attempt.started_at.strftime("%d/%m/%Y %H:%M") }}</td>
+          <td>{{ attempt.ended_at.strftime("%d/%m/%Y %H:%M") if attempt.ended_at else "—" }}</td>
+          <td>{% if progress %}{{ progress.answered }}/{{ progress.total }} câu ({{ progress.percent }}%){% else %}—{% endif %}</td>
+          <td>{% if attempt.score is not none %}{{ attempt.score }}/1000 · {{ attempt.correct_count }}/{{ attempt.total_count }} câu{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">Thành viên này chưa có lịch sử luyện thi.</p>
+  {% endif %}
+  <p class="muted">Hồ sơ chỉ hiển thị thông tin tài khoản và tiến độ; không hiển thị câu trả lời hay lời giải.</p>
+</section>
+{% endblock %}

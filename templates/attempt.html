@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Đang làm bài · StudyTrack{% endblock %}
+{% block content %}
+<section
+  id="quiz-app"
+  class="quiz-layout"
+  data-questions="{{ questions|tojson|forceescape }}"
+  data-answers="{{ attempt.answers|tojson|forceescape }}"
+  data-attempt-id="{{ attempt.id }}"
+  data-deadline="{{ attempt.deadline_at.strftime('%Y-%m-%dT%H:%M:%SZ') if attempt.deadline_at else '' }}"
+  data-mode="{{ attempt.mode }}">
+  <header class="quiz-header card">
+    <div>
+      <p class="eyebrow">{{ attempt.course_id }} · {{ "Mock exam" if attempt.mode == "mock" else "Luyện tập" }}</p>
+      <h1>{{ attempt.total_count }} câu hỏi</h1>
+    </div>
+    <div class="quiz-timing">
+      <span id="timer" class="timer" aria-live="polite"></span>
+      <span id="save-status" class="muted" role="status">Đã lưu câu trả lời</span>
+    </div>
+  </header>
+  <div class="quiz-progress"><span id="progress-value"></span></div>
+  <div class="quiz-columns">
+    <article class="card question-panel">
+      <div class="question-meta">
+        <span id="question-number" class="eyebrow"></span>
+        <span id="question-domain" class="tag"></span>
+      </div>
+      <h2 id="question-text"></h2>
+      <p id="answer-hint" class="muted"></p>
+      <fieldset id="choices" class="choices">
+        <legend class="sr-only">Các lựa chọn trả lời</legend>
+      </fieldset>
+      {% if attempt.mode == "full" %}
+      <button id="check-answer" class="button primary" type="button">Kiểm tra đáp án</button>
+      {% endif %}
+      <div id="answer-feedback" class="feedback-box" aria-live="polite" hidden></div>
+      <div class="quiz-actions">
+        <button id="previous" class="button" type="button">Câu trước</button>
+        <button id="next" class="button" type="button">Câu tiếp</button>
+        <button id="finish" class="button primary" type="button">Nộp bài</button>
+      </div>
+    </article>
+    <aside class="card answer-sheet">
+      <h2>Phiếu trả lời</h2>
+      <p id="answered-count" class="muted"></p>
+      <div id="question-grid" class="question-grid"></div>
+      <p id="quiz-error" class="inline-error" role="alert"></p>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='quiz.js') }}" defer></script>
+{% endblock %}

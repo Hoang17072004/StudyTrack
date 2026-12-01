@@ -1,0 +1,71 @@
+{
+  "id": "sc-300",
+  "title": "Luyện thi SC-300 - Bộ câu hỏi mẫu tự soạn",
+  "questions": [
+    {
+      "id": "identity-q001",
+      "domain": "Danh tính bên ngoài",
+      "question": "Một đối tác cần đăng nhập vào ứng dụng của tổ chức bằng tài khoản ở tenant của họ. Bạn muốn áp dụng chính sách truy cập của tổ chức cho tài khoản này. Nên mời họ theo cách nào?",
+      "choices": [
+        "Mời họ làm người dùng khách B2B trong tenant",
+        "Tạo tài khoản người dùng nội bộ và tự đặt mật khẩu",
+        "Tạo managed identity cho đối tác",
+        "Chia sẻ tài khoản quản trị dùng chung"
+      ],
+      "correct": [0],
+      "explanation": "B2B collaboration cho phép đối tác dùng danh tính của họ, trong khi tổ chức quản lý quyền truy cập tài nguyên của mình."
+    },
+    {
+      "id": "identity-q002",
+      "domain": "Quản trị đặc quyền",
+      "question": "Quản trị viên chỉ cần quyền cao trong thời gian bảo trì và mọi lần kích hoạt phải có thời hạn. Tính năng nào phù hợp nhất?",
+      "choices": [
+        "Gán vai trò vĩnh viễn cho tài khoản thường dùng",
+        "Dùng vai trò eligible trong Privileged Identity Management",
+        "Chia sẻ mật khẩu Global Administrator",
+        "Thêm mọi quản trị viên vào một nhóm người dùng thường"
+      ],
+      "correct": [1],
+      "explanation": "Vai trò eligible trong PIM được kích hoạt đúng lúc cần thiết và có thể áp dụng thời hạn, phê duyệt cùng các yêu cầu kiểm soát khác."
+    },
+    {
+      "id": "identity-q003",
+      "domain": "Truy cập có điều kiện",
+      "question": "Bạn muốn yêu cầu MFA cho một nhóm nhân viên khi truy cập ứng dụng quản trị. Nên cấu hình điều gì trong Conditional Access?",
+      "choices": [
+        "Chọn nhóm và ứng dụng đích, rồi yêu cầu MFA trong grant controls",
+        "Tắt MFA cho toàn tenant",
+        "Tạo một access review cho từng lần đăng nhập",
+        "Gán thêm license vào ứng dụng doanh nghiệp"
+      ],
+      "correct": [0],
+      "explanation": "Conditional Access kết hợp người dùng hoặc nhóm, ứng dụng đích và grant control như yêu cầu MFA."
+    },
+    {
+      "id": "identity-q004",
+      "domain": "Truy cập có điều kiện",
+      "question": "Một chính sách cần cho phép truy cập ứng dụng chỉ từ địa điểm tin cậy và trên thiết bị đạt yêu cầu. Chọn hai tín hiệu có thể dùng làm điều kiện.",
+      "choices": [
+        "Vị trí mạng",
+        "Màu giao diện ứng dụng",
+        "Trạng thái thiết bị",
+        "Tên hiển thị người dùng"
+      ],
+      "correct": [0, 2],
+      "explanation": "Vị trí mạng và trạng thái thiết bị là các tín hiệu phù hợp để đưa vào điều kiện của chính sách truy cập."
+    },
+    {
+      "id": "identity-q005",
+      "domain": "Rà soát quyền truy cập",
+      "question": "Tổ chức muốn người quản lý định kỳ xác nhận khách bên ngoài còn cần ở trong một nhóm hay không. Nên dùng tính năng nào?",
+      "choices": [
+        "Access Reviews",
+        "Application Proxy",
+        "Self-service password reset",
+        "Thiết lập đồng bộ thời gian"
+      ],
+      "correct": [0],
+      "explanation": "Access Reviews hỗ trợ rà soát định kỳ thành viên nhóm hoặc quyền truy cập và cho phép người xét duyệt xác nhận nhu cầu tiếp tục."
+    }
+  ]
+}

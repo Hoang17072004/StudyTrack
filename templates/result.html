@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Kết quả · StudyTrack{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('dashboard') }}">← Các khóa học</a>
+<header class="page-heading">
+  <p class="eyebrow">{{ attempt.course_id }} · {{ "Mock exam" if attempt.mode == "mock" else "Luyện tập" }}</p>
+  <h1>Kết quả bài làm</h1>
+</header>
+<section class="card result-summary">
+  <div>
+    <p class="eyebrow">ĐIỂM QUY ĐỔI</p>
+    <p class="result-score">{{ score }}<span>/1000</span></p>
+  </div>
+  <div class="stats">
+    <div><strong>{{ correct }}/{{ total }}</strong><span>Câu đúng</span></div>
+    <div><strong>{{ (correct * 100 // total) if total else 0 }}%</strong><span>Tỷ lệ đúng</span></div>
+    <div><strong>{{ attempt.ended_at.strftime("%d/%m/%Y %H:%M UTC") if attempt.ended_at else "—" }}</strong><span>Hoàn thành</span></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Kết quả theo chủ đề</h2>
+  <div class="domain-results">
+    {% for domain, stats in by_domain.items() %}
+    <div class="domain-result">
+      <div><span>{{ domain }}</span><strong>{{ stats.correct }}/{{ stats.total }}</strong></div>
+      <progress value="{{ stats.correct }}" max="{{ stats.total }}"></progress>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="review-list">
+  <h2>Xem lại câu trả lời</h2>
+  {% for question in review %}
+  <article class="card review-question {{ 'correct' if question.is_correct else 'incorrect' }}">
+    <div class="question-meta">
+      <span class="eyebrow">Câu {{ loop.index }}</span>
+      <span class="tag">{{ question.domain }}</span>
+      <strong>{{ "Đúng" if question.is_correct else "Chưa đúng" }}</strong>
+    </div>
+    <h3>{{ question.question }}</h3>
+    <ul class="review-choices">
+      {% for choice in question.choices %}
+      <li class="{% if loop.index0 in question.correct %}is-correct{% elif loop.index0 in question.selected %}is-selected{% endif %}">
+        {{ choice }}
+        {% if loop.index0 in question.correct %}<span>Đáp án đúng</span>{% endif %}
+        {% if loop.index0 in question.selected and loop.index0 not in question.correct %}<span>Bạn đã chọn</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% if question.explanation %}
+    <p class="explanation"><strong>Giải thích:</strong> {{ question.explanation }}</p>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}
